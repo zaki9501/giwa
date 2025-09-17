@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Balance Fetching</title>
+</head>
+<body>
+    <h1>Test Balance Fetching</h1>
+    <button id="test-balance">Test L2 Balance</button>
+    <div id="result"></div>
+
+    <script>
+        async function testL2Balance() {
+            const address = '0x2372A369e85F2Ab0CeFa4e8CF3FF383525DcE928';
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                resultDiv.innerHTML = 'Fetching balance...';
+                
+                const response = await fetch(`https://sepolia-explorer.giwa.io/api/v2/addresses/${address}/coin-balance-history?items_count=1`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch balance');
+                }
+
+                const data = await response.json();
+                
+                if (data.items && data.items.length > 0) {
+                    const latestBalance = data.items[0].value;
+                    const balanceInETH = (parseInt(latestBalance, 10) / Math.pow(10, 18)).toFixed(6);
+                    
+                    resultDiv.innerHTML = `
+                        <h3>Balance for ${address}:</h3>
+                        <p>Raw value: ${latestBalance}</p>
+                        <p>ETH: ${balanceInETH} ETH</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = 'No balance data found';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `Error: ${error.message}`;
+            }
+        }
+
+        document.getElementById('test-balance').addEventListener('click', testL2Balance);
+    </script>
+</body>
+</html>

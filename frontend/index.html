@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIWA ETH Bridge - Professional Cross-Chain Bridge</title>
+    <meta name="description" content="Professional ETH bridge between Ethereum Sepolia and GIWA Sepolia networks">
+    <link rel="stylesheet" href="styles/main.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/viem@2.37.5/dist/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@metamask/detect-provider@2.0.0/dist/detect-provider.min.js"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="logo">
+                    <i class="fas fa-ethereum"></i>
+                    <h1>GIWA Bridge</h1>
+                </div>
+                <div class="wallet-section">
+                    <button id="connect-wallet" class="btn btn-primary">
+                        <i class="fas fa-wallet"></i>
+                        Connect Wallet
+                    </button>
+                    <div id="wallet-info" class="wallet-info" style="display: none;">
+                        <span id="wallet-address"></span>
+                        <button id="disconnect-wallet" class="btn btn-secondary">Disconnect</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="container">
+                <!-- Network Status -->
+                <div class="network-status">
+                    <div class="network-item">
+                        <div class="network-icon">
+                            <i class="fab fa-ethereum"></i>
+                        </div>
+                        <span class="network-label">Ethereum Sepolia</span>
+                        <span id="l1-balance" class="balance">-</span>
+                        <div class="network-id">Chain ID: 11155111</div>
+                    </div>
+                    <div class="bridge-arrow">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="network-item">
+                        <div class="network-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <span class="network-label">GIWA Sepolia</span>
+                        <span id="l2-balance" class="balance">-</span>
+                        <div class="network-id">Chain ID: 91342</div>
+                    </div>
+                </div>
+
+                <!-- Bridge Interface -->
+                <div class="bridge-interface">
+                    <div class="bridge-section">
+                        <div class="section-header">
+                            <h2>Bridge Your ETH</h2>
+                            <p>Seamlessly bridge ETH between Ethereum Sepolia and GIWA Sepolia</p>
+                        </div>
+                        
+                        <!-- Send Section -->
+                        <div class="send-section">
+                            <label class="send-label">Send</label>
+                            <div class="token-selector">
+                                <div class="token-info">
+                                    <div class="token-icon">
+                                        <i class="fab fa-ethereum"></i>
+                                    </div>
+                                    <span class="token-name">ETH</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- From/To Chain Selection -->
+                        <div class="bridge-flow">
+                            <div class="chain-section from-section">
+                                <div class="chain-label">From</div>
+                                <div class="chain-option active" data-chain="l1">
+                                    <div class="chain-info">
+                                        <div class="chain-icon">
+                                            <i class="fab fa-ethereum"></i>
+                                        </div>
+                                        <div class="chain-details">
+                                            <div class="chain-name">Ethereum</div>
+                                        </div>
+                                    </div>
+                                    <div class="chain-balance-section">
+                                        <div class="balance-label">Balance: <span id="l1-balance-display">-</span></div>
+                                        <button type="button" id="max-amount" class="max-btn">Max</button>
+                                    </div>
+                                </div>
+                                <div class="amount-input">
+                                    <input type="number" id="bridge-amount" step="0.001" min="0" placeholder="0.0" required>
+                                </div>
+                            </div>
+                            
+                            <div class="chain-swap">
+                                <button type="button" id="swap-chains" class="swap-btn">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="chain-section to-section">
+                                <div class="chain-label">To</div>
+                                <div class="chain-option" data-chain="l2">
+                                    <div class="chain-info">
+                                        <div class="chain-icon">
+                                            <i class="fas fa-layer-group"></i>
+                                        </div>
+                                        <div class="chain-details">
+                                            <div class="chain-name">GIWA</div>
+                                        </div>
+                                    </div>
+                                    <div class="chain-balance-section">
+                                        <div class="balance-label">Balance: <span id="l2-balance-display">-</span></div>
+                                    </div>
+                                </div>
+                                <div class="amount-display">
+                                    <span id="bridge-amount-display">0.0</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Transaction Details -->
+                        <div class="transaction-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Recipient address:</span>
+                                <span class="detail-value" id="recipient-address">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Time spend:</span>
+                                <span class="detail-value">≈ 30s</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Transaction fees:</span>
+                                <span class="detail-value" id="tx-fees">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">You will receive:</span>
+                                <span class="detail-value" id="receive-amount">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Batch Settings -->
+                        <div class="batch-settings">
+                            <label class="batch-toggle">
+                                <input type="checkbox" id="batch-mode"> Enable Batch Mode
+                            </label>
+                            <div id="batch-settings" style="display: none; margin-top: 1rem;">
+                                <div class="form-group">
+                                    <label for="total-amount">Total Amount (ETH)</label>
+                                    <input type="number" id="total-amount" step="0.1" min="0" placeholder="1.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="batch-size">Batch Size (ETH)</label>
+                                    <input type="number" id="batch-size" step="0.1" min="0.01" placeholder="0.1">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Bridge Button -->
+                        <button type="button" id="bridge-button" class="bridge-btn">
+                            <span id="bridge-text">Send</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Transaction History -->
+                <div class="transaction-section">
+                    <h3><i class="fas fa-history"></i> Recent Transactions</h3>
+                    <div id="transaction-list" class="transaction-list">
+                        <div class="no-transactions">
+                            <i class="fas fa-inbox"></i>
+                            <p>No transactions yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Modal -->
+                <div id="status-modal" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="modal-title">Transaction Status</h3>
+                            <button id="close-modal" class="close-btn">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="transaction-status" class="transaction-status">
+                                <div class="status-step">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Preparing transaction...</span>
+                                </div>
+                            </div>
+                            <div id="transaction-details" class="transaction-details"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <p>&copy; 2025 GIWA Bridge. Professional Cross-Chain ETH Bridge</p>
+                    </div>
+                    <div style="display: flex; gap: 2rem; align-items: center;">
+                        <a href="#" style="color: #888; text-decoration: none; transition: color 0.3s ease;" onmouseover="this.style.color='#00d4ff'" onmouseout="this.style.color='#888'">
+                            <i class="fas fa-code"></i> GitHub
+                        </a>
+                        <a href="#" style="color: #888; text-decoration: none; transition: color 0.3s ease;" onmouseover="this.style.color='#00d4ff'" onmouseout="this.style.color='#888'">
+                            <i class="fas fa-book"></i> Docs
+                        </a>
+                        <a href="#" style="color: #888; text-decoration: none; transition: color 0.3s ease;" onmouseover="this.style.color='#00d4ff'" onmouseout="this.style.color='#888'">
+                            <i class="fas fa-shield-alt"></i> Security
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="src/config.js"></script>
+    <script src="src/wallet.js"></script>
+    <script src="src/bridge.js"></script>
+    <script src="src/ui.js"></script>
+    <script src="src/app.js"></script>
+</body>
+</html>
